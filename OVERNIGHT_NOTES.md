@@ -23,3 +23,9 @@ _Summary goes here at the end of the run._
 - **Open question:** a reported unit ID that differs from the plan but collides with nothing is not flagged (no matching discrepancy type in the spec). A device reporting a different *type* than declared is also not flagged yet.
 - Unmapped devices are found by scanning `discovery.port_range` every 5 s; they are labelled `unmapped@host:port`.
 - Authorship: project credited to Nischal (per Rohan); git author set to Nischal.
+
+### Slice 3: Fault injection
+- **Choice:** faults live in the simulator process (`FaultManager`); the simulator exposes a control REST API on :8001 (`/faults`, `/devices` ground truth). The main API (slice 4) proxies `/faults` to it, so the CLI works against either (`--url`).
+- **Choice:** one fault per (device, type); re-injecting replaces it. Overrides are recomputed from the active set on every change, so faults stack and clear independently.
+- Defaults when params are omitted: subnet_mismatch moves the third octet +100 (10.20.1.21 -> 10.20.101.21); duplicate_unit_id copies the lowest other unit ID; register_out_of_range uses the first analog point at max + 25% of span.
+- register_out_of_range also sets the alarm bit in the status register (cosmetic).
