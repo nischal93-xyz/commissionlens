@@ -1,0 +1,55 @@
+# CommissionLens simulator device list. SYNTHETIC DATA ONLY.
+# Each device is one Modbus TCP endpoint (one port). `ip` is the address the device
+# *advertises* in its identity registers; all devices share the simulator host.
+bind_host: 0.0.0.0
+control_port: 8001
+seed: 42
+devices:
+  - name: AHU-1
+    type: ahu
+    unit_id: 1
+    ip: 10.20.1.11
+    prefix_len: 24
+    port: 5021
+    firmware: "2.4"
+    poll: {latency_ms: 12, jitter_ms: 6, packet_loss: 0.01, update_interval_s: 0.5}
+  - name: AHU-2
+    type: ahu
+    unit_id: 2
+    ip: 10.20.1.12
+    prefix_len: 24
+    port: 5022
+    firmware: "2.4"
+    poll: {latency_ms: 18, jitter_ms: 8, packet_loss: 0.01, update_interval_s: 0.5}
+  - name: EF-1
+    type: exhaust_fan
+    unit_id: 3
+    ip: 10.20.1.21
+    prefix_len: 24
+    port: 5023
+    firmware: "1.7"
+    poll: {latency_ms: 8, jitter_ms: 4, packet_loss: 0.0, update_interval_s: 0.5}
+  - name: EF-2
+    type: exhaust_fan
+    unit_id: 4
+    ip: 10.20.1.22
+    prefix_len: 24
+    port: 5024
+    firmware: "1.7"
+    poll: {latency_ms: 25, jitter_ms: 10, packet_loss: 0.02, update_interval_s: 0.5}
+  - name: FM-1
+    type: flow_meter
+    unit_id: 5
+    ip: 10.20.2.31
+    prefix_len: 24
+    port: 5025
+    firmware: "3.1"
+    poll: {latency_ms: 30, jitter_ms: 15, packet_loss: 0.01, update_interval_s: 0.5}
+  - name: RIO-1
+    type: remote_io
+    unit_id: 6
+    ip: 10.20.2.41
+    prefix_len: 24
+    port: 5026
+    firmware: "1.2"
+    poll: {latency_ms: 5, jitter_ms: 2, packet_loss: 0.0, update_interval_s: 0.5}

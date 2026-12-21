@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+node_modules/
+.next/
+frontend/test-results/
+frontend/playwright-report/
+.env
