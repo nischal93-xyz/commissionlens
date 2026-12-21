@@ -117,15 +117,17 @@ class SimDevice:
             regs[p.address - PROCESS_BASE] = p.to_raw(self.value(p.name))
         return regs
 
+    def register_image(self) -> list[int]:
+        """Contiguous image HR 0..end of process block; 10..99 are reserved (0)."""
+        image = self.identity_registers() + [0] * (PROCESS_BASE - IDENTITY_COUNT)
+        return image + self.process_registers()
+
     def read(self, address: int, count: int) -> list[int] | None:
         """Return ``count`` holding registers from ``address`` or None if out of map."""
-        image: dict[int, int] = dict(enumerate(self.identity_registers()))
-        for i, r in enumerate(self.process_registers()):
-            image[PROCESS_BASE + i] = r
-        addrs = range(address, address + count)
-        if any(a not in image for a in addrs):
+        image = self.register_image()
+        if address < 0 or address + count > len(image):
             return None
-        return [image[a] for a in addrs]
+        return image[address : address + count]
 
     def snapshot(self) -> dict:
         """Ground-truth view (for the simulator control API and tests)."""

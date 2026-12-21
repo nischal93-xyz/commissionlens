@@ -12,3 +12,14 @@ _Summary goes here at the end of the run._
 - **Choice:** packet loss and (later) link_down are simulated by silently dropping the request inside the pymodbus server context, so clients see a timeout exactly like a lost frame.
 - **Tradeoff:** pymodbus 3.16 marks `ModbusServerContext` deprecated in favour of `SimDevice`; we subclass it to get async hooks for latency/loss. Pinned `pymodbus<4`. Open question: migrate to SimDevice API when pymodbus 4 lands.
 - Devices are read-only (writes return ILLEGAL_FUNCTION); commissioning here is observation only.
+
+### Slice 2: Expected topology + validator
+- **Choice:** `expected_topology.json` adds a per-device `endpoint` (host:port) because all devices share one simulator host; `CL_SIM_HOST` env overrides the host (used by Docker Compose).
+- **Choice:** one Modbus read per poll (HR 0..end of process block, 10-99 reserved as zeros), up to 3 attempts x 200 ms. A poll that fails all attempts marks the device unreachable immediately, so link_down shows within ~1 s. With the configured 1-2% loss a false "unreachable" needs 3 consecutive losses (~1e-5 per poll).
+- **Choice:** stale_data = heartbeat register unchanged for more than `stale_after_s` (1.5 s; devices tick every 0.5 s).
+- **Choice:** unit IDs must be unique site-wide (commissioning convention), not just per subnet. Declared duplicates in the plan are also reported.
+- **Choice:** wrong_ip covers subnet mismatch; the message and `observed.in_expected_subnet` say whether the reported IP is outside the declared subnet.
+- **Choice:** an unreachable device suppresses its other checks (checklist shows them as "not verified").
+- **Open question:** a reported unit ID that differs from the plan but collides with nothing is not flagged (no matching discrepancy type in the spec). A device reporting a different *type* than declared is also not flagged yet.
+- Unmapped devices are found by scanning `discovery.port_range` every 5 s; they are labelled `unmapped@host:port`.
+- Authorship: project credited to Nischal (per Rohan); git author set to Nischal.

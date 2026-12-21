@@ -1,0 +1,75 @@
+{
+  "localhost:5021": {
+    "endpoint": "localhost:5021",
+    "device": "AHU-1",
+    "reachable": true,
+    "consecutive_failures": 0,
+    "last_poll": "2026-01-01T12:00:00Z",
+    "last_seen": "2026-01-01T12:00:00Z",
+    "heartbeat_changed_at": "2026-01-01T12:00:00Z",
+    "latency_ms": 12.0,
+    "identity": {
+      "type": "ahu",
+      "unit_id": 1,
+      "ip": "10.20.1.11",
+      "prefix_len": 24,
+      "heartbeat": 100,
+      "firmware": "1.0",
+      "status": 1
+    },
+    "values": {
+      "supply_air_temp": 13.0,
+      "return_air_temp": 22.5,
+      "supply_fan_speed": 65.0,
+      "outdoor_damper": 35.0,
+      "duct_static_pressure": 250.0
+    }
+  },
+  "localhost:5023": {
+    "endpoint": "localhost:5023",
+    "device": "EF-1",
+    "reachable": true,
+    "consecutive_failures": 0,
+    "last_poll": "2026-01-01T12:00:00Z",
+    "last_seen": "2026-01-01T12:00:00Z",
+    "heartbeat_changed_at": "2026-01-01T12:00:00Z",
+    "latency_ms": 12.0,
+    "identity": {
+      "type": "exhaust_fan",
+      "unit_id": 3,
+      "ip": "10.20.1.21",
+      "prefix_len": 24,
+      "heartbeat": 100,
+      "firmware": "1.0",
+      "status": 1
+    },
+    "values": {
+      "fan_speed": 1150.0,
+      "motor_current": 6.5,
+      "vibration": 2.25
+    }
+  },
+  "localhost:5025": {
+    "endpoint": "localhost:5025",
+    "device": "FM-1",
+    "reachable": true,
+    "consecutive_failures": 0,
+    "last_poll": "2026-01-01T12:00:00Z",
+    "last_seen": "2026-01-01T12:00:00Z",
+    "heartbeat_changed_at": "2026-01-01T12:00:00Z",
+    "latency_ms": 12.0,
+    "identity": {
+      "type": "flow_meter",
+      "unit_id": 5,
+      "ip": "10.20.2.31",
+      "prefix_len": 24,
+      "heartbeat": 100,
+      "firmware": "1.0",
+      "status": 1
+    },
+    "values": {
+      "flow_rate": 42.5,
+      "fluid_temp": 8.0
+    }
+  }
+}

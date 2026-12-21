@@ -39,3 +39,18 @@ async def simulator(sim_config):
     await sim.start()
     yield sim
     await sim.stop()
+
+
+@pytest.fixture
+def live_topology(sim_config):
+    """expected_topology.json re-pointed at the test simulator's ports."""
+    from commissionlens.topology import load_topology
+
+    topo = load_topology().with_host("127.0.0.1")
+    ports = {d.name: d.port for d in sim_config.devices}
+    for d in topo.devices:
+        d.endpoint.port = ports[d.name]
+    topo.discovery.port_range = None
+    topo.timing.poll_interval_s = 0.1
+    topo.timing.stale_after_s = 1.0
+    return topo

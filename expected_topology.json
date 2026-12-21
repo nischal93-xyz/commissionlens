@@ -1,0 +1,75 @@
+{
+  "site": "Demo Building A (synthetic)",
+  "description": "Fictional mechanical plant used for the CommissionLens expo demo. All names, addresses and values are synthetic.",
+  "subnets": [
+    {"name": "mech-ot", "cidr": "10.20.1.0/24", "vlan": 110},
+    {"name": "field-io", "cidr": "10.20.2.0/24", "vlan": 120}
+  ],
+  "timing": {"poll_interval_s": 0.5, "request_timeout_s": 0.2, "attempts": 3, "stale_after_s": 1.5},
+  "discovery": {"host": "localhost", "port_range": [5021, 5030], "interval_s": 5.0},
+  "devices": [
+    {
+      "name": "AHU-1", "type": "ahu", "unit_id": 1, "ip": "10.20.1.11", "subnet": "mech-ot",
+      "location": "Roof plant, east",
+      "endpoint": {"host": "localhost", "port": 5021},
+      "registers": {
+        "supply_air_temp": {"min": 10, "max": 16},
+        "return_air_temp": {"min": 18, "max": 27},
+        "supply_fan_speed": {"min": 40, "max": 90},
+        "outdoor_damper": {"min": 10, "max": 60},
+        "duct_static_pressure": {"min": 150, "max": 350}
+      }
+    },
+    {
+      "name": "AHU-2", "type": "ahu", "unit_id": 2, "ip": "10.20.1.12", "subnet": "mech-ot",
+      "location": "Roof plant, west",
+      "endpoint": {"host": "localhost", "port": 5022},
+      "registers": {
+        "supply_air_temp": {"min": 10, "max": 16},
+        "return_air_temp": {"min": 18, "max": 27},
+        "supply_fan_speed": {"min": 40, "max": 90},
+        "outdoor_damper": {"min": 10, "max": 60},
+        "duct_static_pressure": {"min": 150, "max": 350}
+      }
+    },
+    {
+      "name": "EF-1", "type": "exhaust_fan", "unit_id": 3, "ip": "10.20.1.21", "subnet": "mech-ot",
+      "location": "Level 3 restrooms",
+      "endpoint": {"host": "localhost", "port": 5023},
+      "registers": {
+        "fan_speed": {"min": 900, "max": 1400},
+        "motor_current": {"min": 4, "max": 9},
+        "vibration": {"min": 0, "max": 4.5}
+      }
+    },
+    {
+      "name": "EF-2", "type": "exhaust_fan", "unit_id": 4, "ip": "10.20.1.22", "subnet": "mech-ot",
+      "location": "Lab wing",
+      "endpoint": {"host": "localhost", "port": 5024},
+      "registers": {
+        "fan_speed": {"min": 900, "max": 1400},
+        "motor_current": {"min": 4, "max": 9},
+        "vibration": {"min": 0, "max": 4.5}
+      }
+    },
+    {
+      "name": "FM-1", "type": "flow_meter", "unit_id": 5, "ip": "10.20.2.31", "subnet": "field-io",
+      "location": "Chilled water return",
+      "endpoint": {"host": "localhost", "port": 5025},
+      "registers": {
+        "flow_rate": {"min": 25, "max": 60},
+        "fluid_temp": {"min": 4, "max": 12}
+      }
+    },
+    {
+      "name": "RIO-1", "type": "remote_io", "unit_id": 6, "ip": "10.20.2.41", "subnet": "field-io",
+      "location": "Plant room panel",
+      "endpoint": {"host": "localhost", "port": 5026},
+      "registers": {
+        "analog_in_1": {"min": 4, "max": 20},
+        "analog_in_2": {"min": 4, "max": 20},
+        "panel_temp": {"min": 15, "max": 45}
+      }
+    }
+  ]
+}
