@@ -4,7 +4,7 @@ import { Checklist } from "@/components/Checklist";
 import { DiffTable } from "@/components/DiffTable";
 import { PresetBar } from "@/components/PresetBar";
 import { TopologyGraph } from "@/components/TopologyGraph";
-import { reportUrl, useLiveState, useStatic } from "@/lib/api";
+import { DEMO, downloadDemoReport, REPORT_FORMATS, reportUrl, useLiveState, useStatic } from "@/lib/api";
 
 export default function Home() {
   const { snapshot, conn } = useLiveState();
@@ -39,11 +39,12 @@ export default function Home() {
         )}
         <div className="ml-auto flex items-center gap-2">
           <span className="text-xs text-slate-400">Export</span>
-          {(["json", "csv", "md", "pdf"] as const).map((f) => (
+          {REPORT_FORMATS.map((f) => (
             <a
               key={f}
               data-testid={`export-${f}`}
-              href={reportUrl(f)}
+              href={DEMO ? "#" : reportUrl(f)}
+              onClick={DEMO ? (e) => { e.preventDefault(); downloadDemoReport(f as "json" | "csv" | "md"); } : undefined}
               download
               className="rounded bg-slate-800 px-2.5 py-1 text-xs font-semibold uppercase ring-1 ring-slate-700 hover:bg-slate-700"
             >
@@ -76,6 +77,11 @@ export default function Home() {
       </div>
 
       <footer className="text-[11px] text-slate-500">
+        {DEMO && (
+          <span className="mr-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-sky-300">
+            Browser demo: the simulation runs in your browser. The full Modbus TCP stack runs with docker compose up.
+          </span>
+        )}
         Synthetic data only. Faults are simulated protocol-level symptoms, not physical-layer models.
         {snapshot && <> Updated {new Date(snapshot.generated_at).toLocaleTimeString()} (rev {snapshot.revision}).</>}
       </footer>

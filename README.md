@@ -33,6 +33,17 @@ Click a scenario in the preset bar (Clean, Link Down, Duplicate ID, Subnet Misma
 Stale Data, Out of Range) or press **Break it** / **Fix it**. The demo walkthrough is in
 [docs/expo-script.md](docs/expo-script.md).
 
+### Browser-only demo (no backend)
+
+`NEXT_PUBLIC_DEMO=1` builds a static site where a TypeScript port of the simulator, fault
+injection and validator runs in the browser. It is what the public demo link serves
+(Vercel via `vercel.json`, or GitHub Pages via `.github/workflows/pages.yml`). It imitates
+the real pipeline's behaviour; it does not speak Modbus.
+
+```bash
+cd frontend && NEXT_PUBLIC_DEMO=1 npx next build   # static files in frontend/out
+```
+
 ### Without Docker
 
 Needs Python 3.12 and Node 22.

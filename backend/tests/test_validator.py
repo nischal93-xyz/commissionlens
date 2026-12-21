@@ -158,3 +158,12 @@ async def test_live_discovery_finds_undeclared_device(simulator, live_topology):
     ds = validate(live_topology, poller.observations)
     assert types(ds) == [(f"unmapped@{hidden.endpoint.key()}", "unmapped_device")]
     await poller.stop()
+
+
+def test_browser_demo_topology_copy_is_in_sync():
+    """frontend/lib/demo has a copy of expected_topology.json for the static Pages build."""
+    from commissionlens import REPO_ROOT
+
+    a = json.loads((REPO_ROOT / "expected_topology.json").read_text())
+    b = json.loads((REPO_ROOT / "frontend/lib/demo/expected_topology.json").read_text())
+    assert a == b, "run: cp expected_topology.json frontend/lib/demo/"
