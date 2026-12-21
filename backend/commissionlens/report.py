@@ -84,3 +84,78 @@ def to_markdown(snapshot: dict) -> str:
         for f in snapshot["faults"]:
             lines.append(f"- `{f['id']}` {f['type']} on {f['device']} (expected: {f['expected_discrepancy']})")
     return "\n".join(lines) + "\n"
+
+
+_STATUS_RGB = {"pass": (22, 163, 74), "warn": (217, 119, 6), "fail": (220, 38, 38),
+               "critical": (220, 38, 38), "warning": (217, 119, 6)}
+
+
+def _latin1(s: str) -> str:
+    """Core PDF fonts are Latin-1 only; replace anything else."""
+    return s.encode("latin-1", "replace").decode("latin-1")
+
+
+def to_pdf(snapshot: dict) -> bytes:
+    """Printable commissioning report (stretch goal). Uses fpdf2's core fonts."""
+    from fpdf import FPDF
+    from fpdf.fonts import FontFace
+
+    s = snapshot["summary"]
+    pdf = FPDF(orientation="L", format="A4")
+    pdf.set_auto_page_break(True, margin=12)
+    pdf.set_title("CommissionLens commissioning report")
+    pdf.set_author("CommissionLens")
+    pdf.add_page()
+    pdf.set_font("Helvetica", "B", 18)
+    pdf.cell(0, 10, _latin1(f"Commissioning report: {snapshot['site']}"), new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "I", 9)
+    pdf.multi_cell(0, 5, _latin1(f"Generated {snapshot['generated_at']}. {DISCLAIMER}"),
+                   new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "", 11)
+    pdf.multi_cell(0, 6, _latin1(
+        f"Devices: {s['devices']['ok']} ok, {s['devices']['warn']} warn, {s['devices']['fail']} fail.   "
+        f"Checks: {s['checks']['pass']} pass, {s['checks']['warn']} warn, {s['checks']['fail']} fail.   "
+        f"Discrepancies: {s['discrepancies']} ({s['critical']} critical).   "
+        f"Active simulated faults: {len(snapshot['faults'])}."), new_x="LMARGIN", new_y="NEXT")
+
+    head = FontFace(emphasis="BOLD", fill_color=(226, 232, 240))
+
+    def section(title: str):
+        pdf.ln(3)
+        pdf.set_font("Helvetica", "B", 13)
+        pdf.cell(0, 8, title, new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font("Helvetica", "", 8)
+
+    section("Discrepancies")
+    if snapshot["discrepancies"]:
+        with pdf.table(col_widths=(22, 26, 16, 50, 50, 106), headings_style=head,
+                       line_height=5) as t:
+            t.row(["Device", "Type", "Severity", "Expected", "Observed", "Detail"])
+            for d in snapshot["discrepancies"]:
+                r = t.row()
+                r.cell(_latin1(d["device"]))
+                r.cell(d["type"])
+                r.cell(d["severity"], style=FontFace(color=_STATUS_RGB[d["severity"]], emphasis="BOLD"))
+                r.cell(_latin1(_cell(d["expected"])))
+                r.cell(_latin1(_cell(d["observed"])))
+                r.cell(_latin1(d.get("message") or ""))
+    else:
+        pdf.cell(0, 6, "None. Observed state matches the expected topology.", new_x="LMARGIN", new_y="NEXT")
+
+    section("Checklist")
+    with pdf.table(col_widths=(30, 45, 16, 179), headings_style=head, line_height=5) as t:
+        t.row(["Device", "Check", "Result", "Detail"])
+        for c in snapshot["checklist"]:
+            r = t.row()
+            r.cell(_latin1(c["device"]))
+            r.cell(c["check"])
+            r.cell(c["status"].upper(), style=FontFace(color=_STATUS_RGB[c["status"]], emphasis="BOLD"))
+            r.cell(_latin1(c.get("detail") or ""))
+
+    if snapshot["faults"]:
+        section("Active simulated faults")
+        for f in snapshot["faults"]:
+            pdf.cell(0, 5, _latin1(f"{f['id']}  {f['type']} on {f['device']} (expected: {f['expected_discrepancy']})"),
+                     new_x="LMARGIN", new_y="NEXT")
+    return bytes(pdf.output())

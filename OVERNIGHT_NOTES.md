@@ -47,3 +47,6 @@ _Summary goes here at the end of the run._
 - Timing tuned for the 2 s requirement: poll 0.4 s, 3 attempts x 150 ms. Playwright measures ~1.1-1.4 s from click to red node locally.
 - Playwright pinned to 1.63.0 to match the browsers available in this build environment. The smoke test starts the API with `--embed-sim` and `next start` itself; `E2E_EXTERNAL=1` runs it against an already running stack.
 - Not done: mobile layout polish, dark/light toggle, per-device detail drawer with live values (values are in `/state` but not shown in the UI beyond the diff table).
+
+### Stretch: PDF export
+- `GET /report?format=pdf` renders a landscape A4 report with fpdf2 core fonts (pure Python, no system deps). Non-Latin-1 characters are replaced. UI has a PDF export button.

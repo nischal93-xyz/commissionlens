@@ -101,7 +101,9 @@ def test_reports(api):
 
     md = api.get("/report", params={"format": "md"}).text
     assert md.startswith("# Commissioning report") and "| EF-1 | Values in range | WARN |" in md
-    assert api.get("/report", params={"format": "pdf"}).status_code == 422
+    pdf = api.get("/report", params={"format": "pdf"})
+    assert pdf.headers["content-type"] == "application/pdf" and pdf.content.startswith(b"%PDF")
+    assert api.get("/report", params={"format": "xml"}).status_code == 422
 
 
 def test_sse_stream_delivers_state_events(api):

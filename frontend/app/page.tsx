@@ -39,7 +39,7 @@ export default function Home() {
         )}
         <div className="ml-auto flex items-center gap-2">
           <span className="text-xs text-slate-400">Export</span>
-          {(["json", "csv", "md"] as const).map((f) => (
+          {(["json", "csv", "md", "pdf"] as const).map((f) => (
             <a
               key={f}
               data-testid={`export-${f}`}
@@ -47,7 +47,7 @@ export default function Home() {
               download
               className="rounded bg-slate-800 px-2.5 py-1 text-xs font-semibold uppercase ring-1 ring-slate-700 hover:bg-slate-700"
             >
-              {f === "md" ? "Markdown" : f}
+              {f === "md" ? "Markdown" : f.toUpperCase()}
             </a>
           ))}
         </div>

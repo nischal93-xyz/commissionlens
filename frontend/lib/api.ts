@@ -14,7 +14,7 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 export const applyScenario = (name: string) => apiJson(`/scenarios/${name}`, { method: "POST" });
 export const toggleBreakFix = () =>
   apiJson<{ state: "broken" | "fixed" }>("/scenarios/break-fix/toggle", { method: "POST" });
-export const reportUrl = (format: "json" | "csv" | "md") => `${API_URL}/report?format=${format}`;
+export const reportUrl = (format: "json" | "csv" | "md" | "pdf") => `${API_URL}/report?format=${format}`;
 
 export type Conn = "connecting" | "live" | "offline";
 

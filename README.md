@@ -169,7 +169,7 @@ commissionlens discrepancies
 | GET/POST/DELETE | `/faults`, `/faults/{id}` | list, inject, clear |
 | GET/POST | `/scenarios`, `/scenarios/{name}` | demo presets |
 | POST | `/scenarios/break-fix/toggle` | the Break it / Fix it button |
-| GET | `/report?format=json\|csv\|md` | downloadable report (`&table=checklist` for the checklist CSV) |
+| GET | `/report?format=json\|csv\|md\|pdf` | downloadable report (`&table=checklist` for the checklist CSV) |
 | GET | `/stream` | Server-Sent Events, one `state` event per validation cycle |
 
 ## What is simulated vs. real

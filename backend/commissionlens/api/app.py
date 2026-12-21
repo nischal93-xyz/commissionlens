@@ -11,7 +11,7 @@ from enum import StrEnum
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response, StreamingResponse
 
 from .. import __version__, report
 from ..faults import Fault, FaultRequest, FaultType
@@ -25,6 +25,7 @@ class ReportFormat(StrEnum):
     json = "json"
     csv = "csv"
     md = "md"
+    pdf = "pdf"
 
 
 def create_app(topology: Topology | None = None, *, sim_control_url: str | None = None,
@@ -169,6 +170,9 @@ def create_app(topology: Topology | None = None, *, sim_control_url: str | None 
         if format == ReportFormat.csv:
             return PlainTextResponse(report.to_csv(snap, table), media_type="text/csv",
                                      headers={"Content-Disposition": f'attachment; filename="{name}-{table}.csv"'})
+        if format == ReportFormat.pdf:
+            return Response(report.to_pdf(snap), media_type="application/pdf",
+                            headers={"Content-Disposition": f'attachment; filename="{name}.pdf"'})
         if format == ReportFormat.md:
             return PlainTextResponse(report.to_markdown(snap), media_type="text/markdown",
                                      headers={"Content-Disposition": f'attachment; filename="{name}.md"'})

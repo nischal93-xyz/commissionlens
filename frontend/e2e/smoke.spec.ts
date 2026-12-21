@@ -50,7 +50,7 @@ test("Break Fix button breaks on first click and fixes on second", async ({ page
 });
 
 test("export links download reports", async ({ page }) => {
-  for (const f of ["json", "csv", "md"]) {
+  for (const f of ["json", "csv", "md", "pdf"]) {
     const href = await page.getByTestId(`export-${f}`).getAttribute("href");
     const r = await page.request.get(href!);
     expect(r.ok()).toBeTruthy();
