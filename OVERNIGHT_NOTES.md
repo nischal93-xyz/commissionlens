@@ -29,3 +29,11 @@ _Summary goes here at the end of the run._
 - **Choice:** one fault per (device, type); re-injecting replaces it. Overrides are recomputed from the active set on every change, so faults stack and clear independently.
 - Defaults when params are omitted: subnet_mismatch moves the third octet +100 (10.20.1.21 -> 10.20.101.21); duplicate_unit_id copies the lowest other unit ID; register_out_of_range uses the first analog point at max + 25% of span.
 - register_out_of_range also sets the alarm bit in the status register (cosmetic).
+
+### Slice 4: API
+- **Choice:** SSE (`GET /stream`, event `state`, full snapshot each validation cycle, ~4/s) instead of WebSocket: one-way, works with plain `EventSource`, no extra deps. Snapshots are small (6 devices), so no diffing.
+- **Choice:** the API runs a `Monitor` (poller + validate every 250 ms). Fault changes trigger an immediate refresh so `/state` reflects the new fault list at once; the discrepancy itself appears on the next poll (~0.5-1 s).
+- Extra endpoints beyond the spec: `/health`, `/checklist`, `/fault-types`, `/scenarios`, `POST /scenarios/{name}` (clear all + inject), `POST /scenarios/break-fix/toggle` (Break Fix button: EF-2 link_down on/off). Keeping scenario logic server-side lets the CLI, UI and expo script share it.
+- `GET /report?format=csv` exports discrepancies by default; `&table=checklist` exports the checklist.
+- `--embed-sim` / `CL_EMBED_SIM=1` runs simulator + API in one process for quick local dev; tests use the same path.
+- CORS is wide open (`*`): demo only, no auth. Noted as a limitation.
