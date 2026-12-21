@@ -20,7 +20,8 @@ def main() -> None:
                    help="run the simulator inside the API process (single-process dev mode)")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    logging.getLogger("pymodbus").setLevel(logging.ERROR)
+    logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     simulator = None
     if args.embed_sim:
         from ..simulator import Simulator, load_config

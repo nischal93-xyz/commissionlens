@@ -37,3 +37,13 @@ _Summary goes here at the end of the run._
 - `GET /report?format=csv` exports discrepancies by default; `&table=checklist` exports the checklist.
 - `--embed-sim` / `CL_EMBED_SIM=1` runs simulator + API in one process for quick local dev; tests use the same path.
 - CORS is wide open (`*`): demo only, no auth. Noted as a limitation.
+
+### Slice 5: Frontend
+- Next.js 16 (App Router, Turbopack) + React 19 + Tailwind 4 + @xyflow/react 13. Single client-rendered page; data comes from the SSE stream (`EventSource`), topology/scenarios from REST.
+- **Choice:** the browser talks to the API directly at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`, baked in at build time). No Next.js proxy, because proxies tend to buffer SSE.
+- Graph layout: core switch -> subnet nodes -> devices hanging off a per-subnet "bus" line. Hand-rolled layout (no dagre/elk) since the plan is small and fixed. Undeclared devices get their own "Undeclared" column.
+- Diff table = one row per checklist item with expected/observed pulled from the matching discrepancy; filter all/fail/warn/pass.
+- Preset bar = server-side scenarios (`POST /scenarios/{name}`); "Break it / Fix it" toggles EF-2 link_down. Added an extra "Out of Range" preset.
+- Timing tuned for the 2 s requirement: poll 0.4 s, 3 attempts x 150 ms. Playwright measures ~1.1-1.4 s from click to red node locally.
+- Playwright pinned to 1.63.0 to match the browsers available in this build environment. The smoke test starts the API with `--embed-sim` and `next start` itself; `E2E_EXTERNAL=1` runs it against an already running stack.
+- Not done: mobile layout polish, dark/light toggle, per-device detail drawer with live values (values are in `/state` but not shown in the UI beyond the diff table).

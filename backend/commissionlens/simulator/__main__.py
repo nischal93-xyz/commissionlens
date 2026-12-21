@@ -35,7 +35,8 @@ def main() -> None:
     p.add_argument("--control-port", type=int, help="control API port (default from config)")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    logging.getLogger("pymodbus").setLevel(logging.ERROR)
+    logging.getLogger("pymodbus").setLevel(logging.CRITICAL)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     asyncio.run(_run(args))
 
 

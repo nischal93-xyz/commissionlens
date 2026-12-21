@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ok: #22c55e;
+  --color-warn: #f59e0b;
+  --color-fail: #ef4444;
+  --color-unknown: #64748b;
+}
+
+html, body { height: 100%; }
+body { @apply bg-slate-950 text-slate-100 antialiased; }
+
+/* React Flow on a dark background */
+.react-flow__attribution { display: none; }
+.react-flow__controls button { @apply bg-slate-800 border-slate-700 fill-slate-200; }
+.react-flow__edge-path { stroke: #475569; }
