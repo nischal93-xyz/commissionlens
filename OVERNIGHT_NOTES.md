@@ -1,6 +1,46 @@
 # Overnight notes
 
-_Summary goes here at the end of the run._
+## Summary
+
+**Completed: all six slices plus both stretch goals.** Every slice met its definition of
+done and was committed separately. Author: Nischal.
+
+| Slice | Result |
+|---|---|
+| 1. Simulator | 6 devices (2 AHU, 2 exhaust fans, flow meter, remote I/O) from `sim/devices.yaml`, pymodbus TCP servers, seeded mean-reverting drift, per-device latency/jitter/loss. |
+| 2. Topology + validator | `expected_topology.json`, async poller with port-range discovery, pure `validate()` emitting all 6 discrepancy types; fixture test per type; clean plan = 0 discrepancies (fixture and live). |
+| 3. Fault injection | 5 faults via simulator control REST API and `commissionlens` CLI, reversible at runtime; integration tests inject -> detect -> clear -> resolve for each. |
+| 4. API | FastAPI: `/topology /state /discrepancies /checklist /faults /scenarios /report?format=json,csv,md,pdf /stream` (SSE); OpenAPI docs render (tested). |
+| 5. Frontend | Next.js 16 + Tailwind 4 + React Flow 13 dashboard: status-coloured graph with last-seen and fault badges, checklist matrix, filterable expected-vs-observed table, exports, scenario presets + Break it/Fix it. Playwright: fault visible in ~0.9-1.4 s, resolved after Clean. |
+| 6. Docs + packaging | README (Mermaid diagram, simulated vs real, limitations), 5 ADRs, 3-minute expo script, MIT LICENSE, Dockerfiles, `docker compose up`, `make test`, GitHub Actions CI. |
+| Stretch | PDF report export; optional `bacnet` compose profile (bacpypes3 mirror + probe). |
+
+**Verification (fresh `git clone`):** `make test` passes (41 backend tests, typecheck + production
+build, 3 Playwright tests). `docker compose up --build --wait` brings up simulator, API and UI
+healthy with 0 discrepancies, and the Playwright suite passes against the compose stack too.
+
+**Cut / not done**
+- BACnet profile is a side pipeline: not wired into the API, UI or fault injection; no Who-Is.
+- No per-device detail drawer with live values in the UI; no mobile layout work.
+- No auth, CORS `*` (demo only).
+
+**Known bugs / rough edges**
+- In the graph, edges of one subnet share a vertical "bus" line, so one red edge can tint the
+  whole bus segment.
+- `stale_data` message text includes the age ("unchanged for 2.3s"), so that discrepancy's
+  `observed` changes every cycle; harmless but noisy in diffs.
+- pymodbus 3.16 prints deprecation warnings for `ModbusServerContext` at startup (we subclass it).
+- Building the Docker images inside this build sandbox needed a local, uncommitted override to
+  trust the sandbox's TLS proxy CA. A normal machine needs nothing extra.
+
+**Suggested next steps**
+1. Flag a reported device type or unit ID that differs from the plan even without a collision.
+2. Device detail drawer with sparkline of live values; highlight which register is out of range on the node.
+3. Feed the BACnet probe into the same Monitor so both protocols show on one graph.
+4. Migrate the simulator to pymodbus `SimDevice` before pymodbus 4.
+5. Load-test with ~100 devices; switch SSE to deltas if snapshots get large.
+
+---
 
 ## Log
 
