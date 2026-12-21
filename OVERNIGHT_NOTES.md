@@ -50,3 +50,9 @@ _Summary goes here at the end of the run._
 
 ### Stretch: PDF export
 - `GET /report?format=pdf` renders a landscape A4 report with fpdf2 core fonts (pure Python, no system deps). Non-Latin-1 characters are replaced. UI has a PDF export button.
+
+### Stretch: BACnet/IP profile
+- `commissionlens.bacnet` (bacpypes3 0.2): `sim` mirrors every device in `sim/devices.yaml` as a BACnet/IP device (instance 1000 + unit id, UDP 47809+i, analog-input per analog point, same drift model); `probe` reads them via ReadProperty and reports `unreachable` / `out_of_range` against `expected_topology.json`.
+- Compose profile `bacnet` adds `bacnet-sim` and `bacnet-probe`. Verified in Docker: probe reports 0 discrepancies.
+- **Gotcha:** bacpypes3 binds the subnet broadcast address when the address has a `/prefix`, which fails inside Docker bridge networks (and `0.0.0.0` produces a bogus `0.0.0.255`). We bind the container's concrete IP with no prefix (unicast only).
+- **Cut:** not integrated with the API/UI/fault injection; no Who-Is discovery; no BACnet-specific discrepancy types (e.g. wrong device instance).

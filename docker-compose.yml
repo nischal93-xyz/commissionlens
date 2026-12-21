@@ -39,3 +39,17 @@ services:
       - "3000:3000"
     depends_on:
       api: { condition: service_healthy }
+
+  # ---- Optional BACnet/IP profile (stretch): docker compose --profile bacnet up ----
+  bacnet-sim:
+    image: commissionlens-backend
+    profiles: [bacnet]
+    command: ["python", "-m", "commissionlens.bacnet", "sim"]
+    depends_on:
+      simulator: { condition: service_healthy }   # ensures the image is built first
+
+  bacnet-probe:
+    image: commissionlens-backend
+    profiles: [bacnet]
+    command: ["python", "-m", "commissionlens.bacnet", "probe", "--target", "bacnet-sim"]
+    depends_on: [bacnet-sim]

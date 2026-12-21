@@ -4,7 +4,7 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY backend/pyproject.toml backend/
 COPY backend/commissionlens backend/commissionlens
-RUN pip install --no-cache-dir ./backend
+RUN pip install --no-cache-dir './backend[bacnet]'
 # Seed data: simulator device list + declared topology
 COPY sim sim
 COPY expected_topology.json .

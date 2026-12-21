@@ -16,7 +16,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "bacpypes3>=0.2"]
+bacnet = ["bacpypes3>=0.2"]
 
 [project.scripts]
 commissionlens-sim = "commissionlens.simulator.__main__:main"

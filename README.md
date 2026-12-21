@@ -183,7 +183,7 @@ commissionlens discrepancies
 
 ## Limitations
 
-- Modbus TCP only. No BACnet, Modbus RTU, PCAP replay or real hardware.
+- Modbus TCP is the main pipeline. BACnet/IP exists only as the optional mirror + probe above. No Modbus RTU, PCAP replay or real hardware.
 - One simulator host: IP and subnet checks compare *advertised* addresses, not real
   interfaces, and the poller reaches devices by host:port. See [ADR 0003](docs/adr/0003-declarative-topology.md).
 - Devices answer any unit ID and are read-only.
@@ -191,6 +191,19 @@ commissionlens discrepancies
 - No authentication, wide-open CORS. It is a demo; do not expose it to a network you care about.
 - Detection timing is tuned for localhost (poll 0.4 s, 150 ms timeouts). Over a slow
   network raise `timing` in `expected_topology.json`.
+
+## Optional: BACnet/IP profile (stretch)
+
+```bash
+docker compose --profile bacnet up --build
+docker compose logs -f bacnet-probe
+```
+
+`bacnet-sim` mirrors the same six devices as BACnet/IP devices (bacpypes3): device instance
+`1000 + unit id`, one UDP port each from 47809, one analog-input object per analog point with
+drifting `present-value`. `bacnet-probe` reads them with ReadProperty every 5 s and prints the
+`unreachable` / `out_of_range` discrepancies it finds as JSON. It is a separate pipeline: the
+API, faults and UI are still Modbus-only. Unicast only, no Who-Is discovery.
 
 ## Docs
 
