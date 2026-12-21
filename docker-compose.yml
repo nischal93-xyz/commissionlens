@@ -1,0 +1,41 @@
+# `docker compose up` boots the simulator, the API and the UI with seed data.
+# UI: http://localhost:3000   API docs: http://localhost:8000/docs
+services:
+  simulator:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: commissionlens-backend
+    command: ["python", "-m", "commissionlens.simulator"]
+    ports:
+      - "8001:8001"   # simulator control API (fault injection, ground truth)
+      - "5021-5026:5021-5026"   # Modbus TCP endpoints, handy for external tools
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  api:
+    image: commissionlens-backend
+    command: ["python", "-m", "commissionlens.api"]
+    environment:
+      CL_SIM_HOST: simulator
+      CL_SIM_CONTROL_URL: http://simulator:8001
+    ports:
+      - "8000:8000"
+    depends_on:
+      simulator: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  ui:
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api: { condition: service_healthy }

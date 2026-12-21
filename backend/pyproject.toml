@@ -1,5 +1,7 @@
 [project]
 name = "commissionlens"
+authors = [{ name = "Nischal" }]
+license = "MIT"
 version = "0.1.0"
 description = "Simulated Modbus TCP facility network with declarative topology validation (synthetic data only)."
 requires-python = ">=3.12"
